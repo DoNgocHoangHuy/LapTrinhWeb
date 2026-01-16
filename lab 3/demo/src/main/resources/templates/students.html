@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý sinh viên</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .form-box {
+            width: 50%;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px;
+            width: 45%;
+        }
+
+        button {
+            padding: 8px 14px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 70%;
+            margin: auto;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #2c7be5;
+            color: white;
+        }
+
+        .btn-edit {
+            background: orange;
+            color: white;
+            border: none;
+        }
+
+        .btn-delete {
+            background: red;
+            color: white;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Quản lý sinh viên</h1>
+
+<!-- FORM ADD / UPDATE -->
+<div class="form-box">
+    <h3 id="formTitle">Thêm sinh viên</h3>
+
+    <input type="hidden" id="studentId">
+
+    <input type="text" id="name" placeholder="Tên sinh viên">
+    <input type="number" id="age" placeholder="Tuổi">
+    <input type="email" id="email" placeholder="Email">
+
+    <br>
+    <button onclick="saveStudent()">Lưu</button>
+    <button onclick="resetForm()">Hủy</button>
+</div>
+
+<!-- TABLE -->
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Tên</th>
+            <th>Tuổi</th>
+            <th>Email</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody id="studentTableBody"></tbody>
+</table>
+
+<script>
+    const API_URL = "http://localhost:8081/api/students";
+
+    // ================= LOAD STUDENTS =================
+    function loadStudents() {
+        fetch(API_URL)
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById("studentTableBody");
+                tbody.innerHTML = "";
+
+                data.forEach(student => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${student.id}</td>
+                            <td>${student.name}</td>
+                            <td>${student.age}</td>
+                            <td>${student.email}</td>
+                            <td>
+                                <button class="btn-edit"
+                                    onclick="editStudent(${student.id}, '${student.name}', ${student.age}, '${student.email}')">
+                                    Sửa
+                                </button>
+                                <button class="btn-delete"
+                                    onclick="deleteStudent(${student.id})">
+                                    Xóa
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            });
+    }
+
+    // ================= ADD / UPDATE =================
+    function saveStudent() {
+        const id = document.getElementById("studentId").value;
+        const name = document.getElementById("name").value;
+        const age = document.getElementById("age").value;
+        const email = document.getElementById("email").value;
+
+        if (name === "" || age === "" || email === "") {
+            alert("Vui lòng nhập đầy đủ thông tin");
+            return;
+        }
+
+        const student = { name, age , email };
+
+        if (id === "") {
+            // ADD
+            fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(student)
+            }).then(() => {
+                loadStudents();
+                resetForm();
+            });
+        } else {
+            // UPDATE
+            fetch(`${API_URL}/${id}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(student)
+            }).then(() => {
+                loadStudents();
+                resetForm();
+            });
+        }
+    }
+
+    // ================= EDIT =================
+    function editStudent(id, name, age , email) {
+        document.getElementById("studentId").value = id;
+        document.getElementById("name").value = name;
+        document.getElementById("age").value = age;
+        document.getElementById("email").value = email;
+        document.getElementById("formTitle").innerText = "Sửa sinh viên";
+    }
+
+    // ================= DELETE =================
+    function deleteStudent(id) {
+        if (confirm("Bạn có chắc muốn xóa sinh viên này?")) {
+            fetch(`${API_URL}/${id}`, {
+                method: "DELETE"
+            }).then(() => loadStudents());
+        }
+    }
+
+    // ================= RESET =================
+    function resetForm() {
+        document.getElementById("studentId").value = "";
+        document.getElementById("name").value = "";
+        document.getElementById("age").value = "";
+        document.getElementById("email").value = "";
+        document.getElementById("formTitle").innerText = "Thêm sinh viên";
+    }
+
+    // LOAD DATA WHEN OPEN PAGE
+    loadStudents();
+</script>
+
+</body>
+</html>
