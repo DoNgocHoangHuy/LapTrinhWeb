@@ -12,22 +12,31 @@ public class StudentService {
 
     private final StudentRepository repo;
 
-    // Constructor Injection (BEST PRACTICE)
     public StudentService(StudentRepository repo) {
         this.repo = repo;
     }
 
-    // ================= GET ALL =================
     public List<Student> getAllStudents() {
         return repo.findAll();
     }
 
-    // ================= ADD =================
+    // 🔍 Tìm theo tên
+    public List<Student> searchByName(String name) {
+        return repo.findByNameContainingIgnoreCase(name);
+    }
+
+    // 📌 Lấy theo ID
+    public Student getStudentById(Long id) {
+        return repo.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Student not found with id: " + id)
+                );
+    }
+
     public Student addStudent(Student student) {
         return repo.save(student);
     }
 
-    // ================= UPDATE =================
     public Student updateStudent(Long id, Student newStudent) {
         return repo.findById(id)
                 .map(student -> {
@@ -41,7 +50,6 @@ public class StudentService {
                 );
     }
 
-    // ================= DELETE =================
     public void deleteStudent(Long id) {
         repo.deleteById(id);
     }

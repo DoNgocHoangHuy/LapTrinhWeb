@@ -18,7 +18,6 @@ public class Student {
     private int age;
     private String email;
 
-    // constructor rỗng (BẮT BUỘC)
     public Student() {}
 
     public Student(String name, int age) {
@@ -27,7 +26,6 @@ public class Student {
         this.email = email;
     }
 
-    // getter & setter
     public Long getId() {
         return id;
     }
@@ -59,5 +57,4 @@ public class Student {
     public void setEmail(String email) {
         this.email = email;
     }
-
 }
